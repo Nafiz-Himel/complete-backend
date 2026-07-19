@@ -1,56 +1,60 @@
-// import express from 'express';
-const express = require('express')
-const app = express()
+const express = require("express");
+const noteModel = require("./models/note.model");
 
+const app = express();
+app.use(express.json());
 
-const notes = []
+app.post("/notes", async (req, res) => {
+  const data = req.body;
+  await noteModel.create({
+    title: data.title,
+    description: data.description,
+  });
+  res.status(201).json({
+    message: "Note created",
+  });
+});
 
-app.use(express.json())
+app.get("/notes", async (req, res) => {
+  const notes = await noteModel.find();
+  // const notes = await noteModel.findOne({
+  //     title: "test_title_1"
+  // })
+  //find-[],findOne-null
+  res.status(200).json({
+    message: "Notes fetched successfully",
+    notes: notes,
+  });
+});
 
-app.post('/notes', (req,res) =>{
+app.delete("/notes/:id", async (req, res) => {
+  const id = req.params.id;
 
-    // console.log(req.body)
-    notes.push(req.body)
+  await noteModel.findOneAndDelete({
+    _id: id,
+  });
 
-    res.status(201).json({
-        message: "note created successfully"
-    })
-})
+  res.status(200).json({
+    message: "Deleted",
+  });
+});
 
+app.patch("/notes/:id", async (req, res) => {
+  const id = req.params.id;
 
-app.get('/notes', (req,res) =>{
+  const { title, description } = req.body;
 
-    res.status(200).json({
-        message: "notes fetched successfully",
-        notes: notes
-    })
-})
+  await noteModel.findOneAndUpdate(
+    { _id: id },
+    {
+      title: title,
+      description: description,
+    },
+  );
 
-app.delete('/notes/:index', (req,res)=>{
-    const index = req.params.index
-
-    delete notes[index]
-
-    res.status(200).json({
-        message: "note deleted successfully"
-    })
-})
-
-//dK50njn0Yz1n2YSd
-//mongodb+srv://yt:dK50njn0Yz1n2YSd@yt-complete-backend.mbxroi8.mongodb.net/
-
-app.patch("/notes/:index", (req,res) =>{
-    const index = req.params.index
-    const {title,description} = req.body
-    // const title = req.body.title
-
-    // notes[index].description = description
-    // notes[index].title = title
-    Object.assign(notes[index], req.body);
-    res.status(200).json({
-        message: "note updated successfully"
-    })
-})
-
+  res.status(200).json({
+    message: "Notes updaated successfully",
+  });
+});
 
 module.exports = app;
